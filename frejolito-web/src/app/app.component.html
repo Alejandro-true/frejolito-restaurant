@@ -1,0 +1,138 @@
+@if (!usuario) {
+  <main class="login-screen">
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="brand-lockup brand-lockup--login">
+        <div class="brand-mark">F<span>.</span></div>
+        <div><span class="brand-name">frejolito</span><small>RESTAURANTE · UCAYALI</small></div>
+      </div>
+      <div class="login-copy">
+        <p class="eyebrow">SISTEMA DE OPERACIONES</p>
+        <h1 id="login-title">Qué bueno<br>tenerte <em>de vuelta.</em></h1>
+        <p>Ingresa con tu PIN para comenzar tu turno.</p>
+      </div>
+      <form class="pin-form" (ngSubmit)="iniciarSesion()">
+        <label for="pin">Tu PIN de acceso</label>
+        <input id="pin" name="pin" [(ngModel)]="pin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••" aria-describedby="pin-hint" required>
+        <span id="pin-hint" class="field-hint">Pídele tu código al administrador si lo olvidaste.</span>
+        @if (error) { <p class="alert alert--error" role="alert">{{ error }}</p> }
+        <button class="button button--primary button--wide" type="submit" [disabled]="cargando || pin.length < 4">
+          {{ cargando ? 'Verificando…' : 'Entrar a mi turno' }} <span aria-hidden="true">→</span>
+        </button>
+      </form>
+      <div class="login-foot"><span class="status-dot"></span> Tu equipo, en un solo lugar</div>
+    </section>
+    <aside class="login-art" aria-label="Frejolito Restaurante">
+      <div class="art-orbit art-orbit--one"></div><div class="art-orbit art-orbit--two"></div>
+      <div class="art-caption"><span>HECHO CON SABOR DE CASA</span><p>Lo rico de siempre,<br><i>bien atendido.</i></p></div>
+      <span class="art-leaf art-leaf--one">✳</span><span class="art-leaf art-leaf--two">✳</span><span class="art-leaf art-leaf--three">✳</span>
+      <div class="art-stamp"><span>BUEN PROVECHO</span><b>F</b><span>DESDE UCAYALI</span></div>
+    </aside>
+  </main>
+} @else {
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand-lockup" href="#inicio" (click)="$event.preventDefault(); cambiarVista('mesas')" aria-label="Frejolito, inicio">
+        <div class="brand-mark">F<span>.</span></div>
+        <div><span class="brand-name">frejolito</span><small>RESTAURANTE</small></div>
+      </a>
+      <div class="sidebar-label">MENÚ PRINCIPAL</div>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button class="nav-link" [class.nav-link--active]="vista === 'mesas'" (click)="cambiarVista('mesas')"><span class="nav-icon">▦</span>Salón y mesas</button>
+        <button class="nav-link" [class.nav-link--active]="vista === 'menu'" (click)="cambiarVista('menu')"><span class="nav-icon">◉</span>Carta del día</button>
+        <button class="nav-link" [class.nav-link--active]="vista === 'pedidos'" (click)="cambiarVista('pedidos')"><span class="nav-icon">▤</span>Pedidos <span class="nav-count">{{ pedidosAbiertos.length }}</span></button>
+        <button class="nav-link" [class.nav-link--active]="vista === 'cocina'" (click)="cambiarVista('cocina')"><span class="nav-icon">♨</span>Comandero</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip"><span class="tip-spark">✳</span><b>Un buen servicio</b><p>empieza con un equipo conectado.</p></div>
+        <button class="profile-button" (click)="cerrarSesion()">
+          <span class="avatar">{{ usuario.nombre.charAt(0) }}</span>
+          <span class="profile-copy"><b>{{ usuario.nombre }}</b><small>{{ usuario.rol }}</small></span>
+          <span class="profile-exit" aria-label="Cerrar sesión">↗</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Frejolito</span><span class="crumb-separator">/</span><b>{{ tituloVista }}</b></div>
+        <div class="topbar-actions"><span class="date-label">{{ hora | date:'EEEE d MMMM':'':'es' }}</span><button class="icon-button" (click)="refrescar()" aria-label="Actualizar información">↻</button><span class="topbar-avatar">{{ usuario.nombre.charAt(0) }}</span></div>
+      </header>
+
+      @if (aviso) { <div class="toast toast--success" role="status"><span>✓</span>{{ aviso }}<button (click)="aviso = ''" aria-label="Cerrar aviso">×</button></div> }
+      @if (error) { <div class="toast toast--error" role="alert"><span>!</span>{{ error }}<button (click)="error = ''" aria-label="Cerrar aviso">×</button></div> }
+
+      <section class="page-content">
+        <div class="page-heading">
+          <div><p class="eyebrow">HOLA, {{ nombreCorto | uppercase }} <span class="heading-spark">✳</span></p><h1>{{ tituloVista }}</h1><p class="page-subtitle">{{ vista === 'mesas' ? 'Todo listo para recibir a tus comensales.' : vista === 'menu' ? 'Elige algo rico para llevar a la mesa.' : vista === 'pedidos' ? 'Sigue cada cuenta y mantén el salón en movimiento.' : 'Cada plato a tiempo, cada comanda en orden.' }}</p></div>
+          @if (vista === 'mesas') { <button class="button button--primary" (click)="cambiarVista('menu')"><span>＋</span> Nuevo pedido</button> }
+          @if (vista === 'pedidos' || vista === 'cocina') { <button class="button button--light" (click)="refrescar()">↻ Actualizar</button> }
+        </div>
+
+        @if (vista === 'mesas') {
+          <div class="summary-grid">
+            <article class="summary-card summary-card--featured"><span class="summary-icon">▦</span><div><span>Mesas en total</span><b>{{ mesas.length }}</b></div><small>en el salón</small></article>
+            <article class="summary-card"><span class="summary-icon summary-icon--green">◌</span><div><span>Mesas libres</span><b>{{ mesasLibres }}</b></div><small>listas para recibir</small></article>
+            <article class="summary-card"><span class="summary-icon summary-icon--amber">◉</span><div><span>En atención</span><b>{{ mesasOcupadas }}</b></div><small>con pedido abierto</small></article>
+            <article class="summary-card"><span class="summary-icon summary-icon--rose">＄</span><div><span>Por cobrar</span><b>{{ pedidosAbiertos.length }}</b></div><small>cuentas abiertas</small></article>
+          </div>
+          <section class="content-card table-section">
+            <div class="section-heading"><div><h2>El salón</h2><p>Selecciona una mesa para tomar o agregar un pedido.</p></div><div class="filter-pills"><button [class.filter-pill--active]="filtroMesas === 'TODAS'" (click)="filtroMesas = 'TODAS'">Todas <span>{{ mesas.length }}</span></button><button [class.filter-pill--active]="filtroMesas === 'LIBRE'" (click)="filtroMesas = 'LIBRE'">Libres</button><button [class.filter-pill--active]="filtroMesas === 'OCUPADA'" (click)="filtroMesas = 'OCUPADA'">Ocupadas</button></div></div>
+            <div class="table-grid">
+              @for (mesa of mesasFiltradas; track mesa.id) {
+                <button class="table-card" [ngClass]="'table-card--' + mesa.estado.toLowerCase()" (click)="seleccionarMesa(mesa)">
+                  <div class="table-card-top"><span class="table-number">{{ mesa.numero }}</span><span class="state-badge" [ngClass]="'state-badge--' + mesa.estado.toLowerCase()"><i></i>{{ etiquetaEstado(mesa.estado) }}</span></div>
+                  <div class="table-illustration"><span class="chair chair--top"></span><span class="chair chair--left"></span><span class="chair chair--right"></span><span class="chair chair--bottom"></span><span class="table-round"><i></i><i></i><i></i><i></i></span></div>
+                  <div class="table-card-bottom"><span>♙ {{ mesa.capacidad }} personas</span><span>{{ mesa.estado === 'LIBRE' ? 'Abrir mesa →' : mesa.estado === 'OCUPADA' ? 'Agregar pedido →' : 'Ver cuenta →' }}</span></div>
+                </button>
+              } @empty { <div class="empty-state"><span>▦</span><h3>No hay mesas para mostrar</h3><p>Verifica que la API esté conectada y tenga mesas registradas.</p></div> }
+            </div>
+          </section>
+          <section class="bottom-note"><span>✳</span><p><b>Un detalle para recordar</b> · Puedes añadir productos a una mesa ocupada en cualquier momento.</p></section>
+        }
+
+        @if (vista === 'menu') {
+          <div class="order-context">
+            <div class="context-icon">▦</div><div class="context-copy"><span>{{ mesaSeleccionada ? 'PEDIDO PARA' : 'TOMA DE PEDIDO' }}</span><b>{{ mesaSeleccionada ? mesaSeleccionada.numero : 'Selecciona una mesa' }}</b></div>
+            @if (mesaSeleccionada) { <span class="context-status"><i></i>{{ mesaSeleccionada.estado === 'LIBRE' ? 'Mesa libre' : 'Pedido abierto' }}</span><button class="text-button" (click)="cambiarVista('mesas')">Cambiar mesa</button> }
+            @else { <button class="button button--light button--small" (click)="cambiarVista('mesas')">Elegir mesa</button> }
+          </div>
+          <div class="menu-layout">
+            <section class="menu-main">
+              <div class="menu-tools"><div class="category-list"><button class="category-chip" [class.category-chip--active]="categoriaActiva === null" (click)="categoriaActiva = null">Todo el menú</button>@for (categoria of categorias; track categoria.id) { <button class="category-chip" [class.category-chip--active]="categoriaActiva === categoria.id" (click)="categoriaActiva = categoria.id">{{ categoria.nombre }}</button> }</div><label class="search-box"><span>⌕</span><input [(ngModel)]="busqueda" aria-label="Buscar en el menú" placeholder="Buscar un plato…"></label></div>
+              <div class="product-grid">
+                @for (producto of productosFiltrados; track producto.id) {
+                  <article class="product-card"><div class="product-art" [ngClass]="producto.categoria?.area_preparacion === 'BARRA' ? 'product-art--drink' : 'product-art--food'"><span>{{ producto.categoria?.area_preparacion === 'BARRA' ? '◒' : '✿' }}</span><small>{{ producto.categoria?.nombre ?? 'DE LA CASA' }}</small></div><div class="product-info"><div><h3>{{ producto.nombre }}</h3><p>{{ producto.descripcion || 'Una preparación hecha con cariño.' }}</p></div><div class="product-buy"><b>{{ producto.precio | currency:'PEN':'symbol':'1.2-2' }}</b><button (click)="agregarAlCarrito(producto)" [attr.aria-label]="'Agregar ' + producto.nombre">＋</button></div></div></article>
+                } @empty { <div class="empty-state"><span>✿</span><h3>No encontramos ese antojo</h3><p>Prueba otra búsqueda o categoría.</p></div> }
+              </div>
+            </section>
+            <aside class="cart-card"><div class="cart-heading"><div><p class="eyebrow">A LA MESA</p><h2>Tu pedido <span>{{ cantidadCarrito }}</span></h2></div><span class="cart-spark">✳</span></div>
+              @if (!carrito.length) { <div class="cart-empty"><span>⌑</span><b>Tu pedido empieza aquí</b><p>Agrega los platos que te pidieron y los verás en esta lista.</p></div> }
+              @else { <div class="cart-lines">@for (linea of carrito; track linea.producto.id) { <article class="cart-line"><div class="cart-line-copy"><b>{{ linea.producto.nombre }}</b><small>{{ linea.producto.precio | currency:'PEN':'symbol':'1.2-2' }} c/u</small><input class="notes-input" [(ngModel)]="linea.notas" [name]="'nota-' + linea.producto.id" placeholder="Nota para cocina"></div><div class="quantity-stepper"><button (click)="cambiarCantidad(linea, -1)" aria-label="Restar">−</button><span>{{ linea.cantidad }}</span><button (click)="cambiarCantidad(linea, 1)" aria-label="Sumar">＋</button></div></article> }</div> }
+              <div class="cart-total"><span>Subtotal</span><b>{{ cuentaCarrito | currency:'PEN':'symbol':'1.2-2' }}</b></div><button class="button button--primary button--wide" [disabled]="!mesaSeleccionada || !carrito.length || cargando" (click)="enviarPedido()">{{ cargando ? 'Enviando…' : 'Enviar a cocina' }} <span>→</span></button><p class="cart-footnote">✳ El pedido se enviará directo a preparación.</p>
+            </aside>
+          </div>
+        }
+
+        @if (vista === 'pedidos') {
+          <div class="orders-summary"><div><span class="summary-icon summary-icon--amber">◉</span><span><small>Pedidos abiertos</small><b>{{ pedidosAbiertos.length }}</b></span></div><p>Los pedidos se actualizan al cambiar de mesa o cobrar una cuenta.</p></div>
+          <div class="orders-grid">
+            @for (pedido of pedidosAbiertos; track pedido.id) {
+              <article class="order-card"><div class="order-card-heading"><div class="order-table"><span class="order-table-icon">▦</span><div><small>CUENTA · #{{ pedido.id }}</small><h2>{{ pedido.mesa?.numero ?? 'Mesa ' + pedido.mesa_id }}</h2></div></div><span class="state-badge state-badge--ocupada"><i></i>En atención</span></div><div class="order-meta"><span>♙ {{ pedido.mesero?.nombre ?? 'Mesero' }}</span><span>{{ pedido.creado_en | date:'shortTime' }}</span></div><div class="order-items">@for (detalle of pedido.detalles ?? []; track detalle.id) { <div><span><b>{{ detalle.cantidad }}×</b> {{ detalle.producto?.nombre ?? 'Producto' }}</span><small>{{ detalle.precio_unitario | currency:'PEN':'symbol':'1.2-2' }}</small></div> } @empty { <p>Sin productos registrados</p> }</div><div class="order-total"><span>Total de la cuenta</span><b>{{ pedido.total | currency:'PEN':'symbol':'1.2-2' }}</b></div><div class="order-card-actions"><button class="button button--light" (click)="agregarAUnPedido(pedido)">＋ Agregar productos</button>@if (usuario.rol === 'CAJA' || usuario.rol === 'ADMIN') { <button class="button button--primary" (click)="cerrarPedido(pedido, 'PAGADO')">Cobrar cuenta <span>→</span></button> }</div></article>
+            } @empty { <div class="empty-state empty-state--wide"><span>☼</span><h3>Todo tranquilo por aquí</h3><p>Cuando entre un pedido, lo encontrarás en esta sección.</p><button class="text-button" (click)="cambiarVista('mesas')">Ir al salón →</button></div> }
+          </div>
+        }
+
+        @if (vista === 'cocina') {
+          <div class="kitchen-banner"><div class="kitchen-banner-icon">♨</div><div><b>Comandas en curso</b><p>Avanza cada plato a medida que sale de cocina.</p></div><span class="kitchen-total">{{ pedidosCocina.length }} <small>platos</small></span></div>
+          <div class="kitchen-grid">
+            @for (detalle of pedidosCocina; track detalle.id) {
+              <article class="ticket-card" [ngClass]="'ticket-card--' + detalle.estado_cocina.toLowerCase()"><div class="ticket-top"><span class="ticket-area">{{ detalle.producto?.categoria?.area_preparacion ?? 'COCINA' }}</span><span class="state-badge" [ngClass]="'state-badge--' + detalle.estado_cocina.toLowerCase()"><i></i>{{ etiquetaEstado(detalle.estado_cocina) }}</span></div><div class="ticket-main"><div><span class="ticket-table">{{ detalle.pedido?.mesa?.numero ?? 'Mesa' }}</span><h2>{{ detalle.producto?.nombre ?? 'Plato' }}</h2></div><b class="ticket-quantity">×{{ detalle.cantidad }}</b></div>@if (detalle.notas) { <div class="ticket-note"><span>✳</span><p><small>NOTA DEL MESERO</small>{{ detalle.notas }}</p></div> }<div class="ticket-foot"><span>Pedido #{{ detalle.pedido_id }} · {{ detalle.creado_en | date:'shortTime' }}</span><button class="button" [ngClass]="detalle.estado_cocina === 'LISTO' ? 'button--amber' : 'button--primary'" [disabled]="!siguienteEstado(detalle)" (click)="avanzarCocina(detalle)">{{ siguienteAccion(detalle) }} @if (siguienteEstado(detalle)) { <span>→</span> }</button></div></article>
+            } @empty { <div class="empty-state empty-state--wide"><span>♨</span><h3>Sin comandas pendientes</h3><p>Las nuevas órdenes aparecerán aquí cuando el salón las envíe.</p></div> }
+          </div>
+        }
+      </section>
+      <footer class="main-footer"><span>✳</span> Hecho con cariño en Ucayali <span class="footer-divider">·</span> Frejolito Restaurante</footer>
+    </main>
+    <nav class="mobile-nav" aria-label="Navegación móvil"><button [class.mobile-nav--active]="vista === 'mesas'" (click)="cambiarVista('mesas')"><span>▦</span>Mesas</button><button [class.mobile-nav--active]="vista === 'menu'" (click)="cambiarVista('menu')"><span>◉</span>Carta</button><button [class.mobile-nav--active]="vista === 'pedidos'" (click)="cambiarVista('pedidos')"><span>▤</span>Pedidos</button><button [class.mobile-nav--active]="vista === 'cocina'" (click)="cambiarVista('cocina')"><span>♨</span>Cocina</button></nav>
+  </div>
+}

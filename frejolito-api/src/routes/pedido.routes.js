@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import * as controller from '../controllers/pedido.controller.js';
+import { validarId, validarParametroId } from '../middlewares/validar-id.middleware.js';
+const router = Router();
+router.get('/', controller.listar);
+router.post('/', controller.crear);
+router.get('/:id', validarId, controller.obtener);
+router.post('/:id/items', validarId, controller.agregarItems);
+router.patch('/:id/items/:detalleId', validarId, validarParametroId('detalleId'), controller.cambiarCantidad);
+router.delete('/:id/items/:detalleId', validarId, validarParametroId('detalleId'), controller.eliminarDetalle);
+router.patch('/:id/estado', validarId, controller.cambiarEstado);
+export default router;

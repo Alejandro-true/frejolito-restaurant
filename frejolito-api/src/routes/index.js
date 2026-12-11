@@ -1,0 +1,26 @@
+import { Router } from 'express';
+import { rutasCrud } from './crud.routes.js';
+import { usuariosController, mesasController, categoriasController,productosController, login, obtenerTablero, consultarProductos, listarDetalle } from '../controllers/recursos.controller.js';
+import * as pedidos from '../controllers/pedido.controller.js';
+import { validarId, validarParametroId } from '../middlewares/validar-id.middleware.js';
+
+const router = Router();
+router.get('/health', (req,res) => res.json({ status: 'ok' }));
+router.post('/auth/pin', login);
+router.use('/usuarios', rutasCrud(usuariosController));
+router.use('/mesas', rutasCrud(mesasController));
+router.get('/mesas-tablero', obtenerTablero);
+router.use('/categorias', rutasCrud(categoriasController));
+router.get('/productos', consultarProductos);
+router.use('/productos', rutasCrud(productosController));
+router.get('/pedidos', pedidos.listar);
+router.post('/pedidos', pedidos.crear);
+router.get('/pedidos/:id', validarId, pedidos.obtener);
+router.post('/pedidos/:id/items', validarId, pedidos.agregarItems);
+router.patch('/pedidos/:id/items/:detalleId', validarId, validarParametroId('detalleId'), pedidos.cambiarCantidad);
+router.delete('/pedidos/:id/items/:detalleId', validarId, validarParametroId('detalleId'), pedidos.eliminarDetalle);
+router.patch('/pedidos/:id/estado', validarId, pedidos.cambiarEstado);
+//router.get('/cocina', pedidos.cocina);
+//router.patch('/cocina/:detalleId/estado', validarParametroId('detalleId'), pedidos.cambiarEstadoDetalle);
+router.get('/detalles-pedido', listarDetalle);
+export default router;
