@@ -12,3 +12,15 @@ export async function agregarItems(req, res) {
 export async function cambiarCantidad(req, res) { res.json(await service.actualizarCantidad(Number(req.params.id), Number(req.params.detalleId), req.body)); }
 export async function eliminarDetalle(req, res) { res.json(await service.eliminarDetalle(Number(req.params.id), Number(req.params.detalleId))); }
 export async function cambiarEstado(req, res) { res.json(await service.cambiarEstadoPedido(Number(req.params.id), req.body.estado)); }
+export async function cocina(req, res) {
+  res.json(await service.listarCocina(req.query));
+}
+
+export async function cambiarEstadoDetalle(req, res) {
+  res.json(
+    await service.cambiarEstadoDetalle(
+      Number(req.params.detalleId),
+      req.body
+    )
+  );
+}
