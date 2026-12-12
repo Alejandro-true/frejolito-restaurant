@@ -35,6 +35,6 @@ export class RestauranteService {
     return this.http.patch<Pedido>(`${this.api}/pedidos/${pedido_id}/estado`, { estado });
   }
   cambiarEstadoCocina(detalle_id: number, estado_cocina: EstadoCocina): Observable<DetallePedido> {
-    return this.http.patch<DetallePedido>(`${this.api}/cocina/${detalle_id}/estado`, { estado_cocina });
+    return this.http.patch<DetallePedido>(`${this.api}/cocina/${detalle_id}/estado`, { estado_cocina: estado_cocina });
   }
 }

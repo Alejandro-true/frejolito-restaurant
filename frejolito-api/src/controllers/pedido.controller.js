@@ -20,7 +20,7 @@ export async function cambiarEstadoDetalle(req, res) {
   res.json(
     await service.cambiarEstadoDetalle(
       Number(req.params.detalleId),
-      req.body
+      req.body.estado_cocina
     )
   );
 }

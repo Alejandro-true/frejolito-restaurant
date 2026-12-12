@@ -58,8 +58,14 @@ export class AppComponent {
     });
   }
   cerrarSesion(): void { this.usuario = null; this.vista = 'mesas'; this.mesaSeleccionada = null; this.carrito = []; this.limpiarMensajes(); }
-  cambiarVista(vista: Vista): void { this.vista = vista; this.mesaSeleccionada = null; this.carrito = []; this.limpiarMensajes(); }
-
+  cambiarVista(vista: Vista): void {
+    if (vista !== 'menu') {
+      this.mesaSeleccionada = null;
+      this.carrito = [];
+    }
+    this.vista = vista;
+    this.limpiarMensajes();
+  }
   cargarDatos(): void {
     this.cargarMesas(); this.cargarMenu(); this.cargarPedidos(); this.cargarCocina();
   }
@@ -80,10 +86,16 @@ export class AppComponent {
 
   seleccionarMesa(mesa: Mesa): void {
     this.limpiarMensajes();
-    if (mesa.estado === 'POR_COBRAR') { this.vista = 'pedidos'; return; }
+    if (mesa.estado === 'POR_COBRAR') {
+      this.cambiarVista('pedidos');
+      return;
+    }
+    if (this.mesaSeleccionada?.id !== mesa.id) this.carrito = [];
     this.mesaSeleccionada = mesa;
-    this.carrito = [];
-    if (mesa.estado === 'OCUPADA') this.vista = 'menu';
+    this.vista = 'menu';
+    this.aviso = mesa.estado === 'LIBRE'
+      ? `${mesa.numero} abierta. Elige los platos.`
+      : `Agregando productos a ${mesa.numero}.`;
   }
   agregarAUnPedido(pedido: Pedido): void {
     this.mesaSeleccionada = pedido.mesa ?? this.mesas.find((mesa) => mesa.id === pedido.mesa_id) ?? null;
@@ -148,4 +160,5 @@ export class AppComponent {
     }
     return fallback;
   }
+
 }
